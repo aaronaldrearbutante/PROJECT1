@@ -1,0 +1,20 @@
+# BCA182 Project 2 — RT-Spark Workspace Monitoring System
+
+Real-time workspace telemetry system built on an **RT-Spark STM32F407ZGT6** board running FreeRTOS, streaming JSON sensor telemetry over `USART1` (`COM6`) through a Python serial bridge into **InfluxDB** and visualizing live trends in **Grafana**.
+
+## System Architecture
+
+```text
+[RT-Spark STM32F407ZGT6 @ 168 MHz (FreeRTOS)]
+  |-- Soft-I2C: AP3216C (ambient light / lux)
+  |-- Soft-I2C: ICM20608 (3-axis accelerometer & gyroscope)
+  |-- Soft-I2C: AHT10 (guarded; defaults to 0.0 when unavailable)
+        |
+        v  USART1 (115200 baud, JSON lines over COM6)
+[ingestion/bridge.py]
+        |
+        v  Docker Compose stack (Mosquitto, InfluxDB, Grafana)
+[InfluxDB: rtspark_telemetry / workspace_condition]
+        |
+        v  Grafana (localhost:3000)
+[RT-Spark Workspace Monitor / RT-Spark Condition Monitor]
